@@ -315,14 +315,36 @@ def run_test(test, conn, reader, psk, logger, name):
         # Nothing to do here: main() closes the socket without sending BYE.
 
 
+    # ---- Test 7: name-length boundary ---------------------------------------
+    elif test == "7":
+        print("TEST 7 - 32 vs 33 character requester name boundary.")
+        valid_name = "A" * 32
+        invalid_name = "A" * 33
+        print("Testing 32-character name. Approve (y) on server.")
+        kind, status = request(conn, reader, psk, logger, valid_name, "NS")
+        valid_ok = (kind, status) == ("DATA", 200)
+        print("32-character name: " + ("PASS" if valid_ok else "FAIL"))
+        if session_over(kind, status):
+            print("33-character name: NOT RUN (session ended)")
+            return
+        # Deliberately bypass the interactive client-side validation.
+        raw = ("HELLO|" + invalid_name + "|NS\n").encode(protocol.ENCODING)
+        kind, status = send_raw(conn, reader, psk, logger, raw,
+                                "HELLO|<33-character name>|NS")
+        invalid_ok = (kind, status) == ("ERR", 400)
+        print("33-character name: " + ("PASS" if invalid_ok else "FAIL"))
+        if not session_over(kind, status):
+            say_bye(conn, reader, psk, logger)
+
+
 def main():
     """Read options, connect, and run either a test or the interactive mode."""
     # ---- command-line options ------------------------------------------------
     parser = argparse.ArgumentParser(description="DSCP client (requester)")
-    parser.add_argument("--test", choices=("1", "2", "3", "4a", "4b", "4c", "4d", "5", "6"),
+    parser.add_argument("--test", choices=("1", "2", "3", "4a", "4b", "4c", "4d", "5", "6", "7"),
                         help="1 success | 2 malformed | 3 several requests | 4a idle timeout | "
                              "4b empty message | 4c oversized message | 4d consent timeout | "
-                             "5 bad HMAC | 6 drop without BYE")
+                             "5 bad HMAC | 6 drop without BYE | 7 name boundary")
     parser.add_argument("--name", help="requester name (max 32 characters)")
     parser.add_argument("--host", help="server address (default: from config)")
     parser.add_argument("--port", type=int, help="server port (default: from config, 5050)")

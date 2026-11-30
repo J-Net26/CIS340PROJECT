@@ -21,6 +21,8 @@ import socket
 # -----------------------------------------------------------------------------
 
 # The TCP port DSCP uses when the config file does not say otherwise.
+DSCP_VERSION = "DSCP/1.0"
+
 DEFAULT_PORT = 5050
 
 # The three legal tier names. NS = non-sensitive, S = sensitive, BOTH = both.

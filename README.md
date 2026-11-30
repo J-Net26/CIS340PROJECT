@@ -157,6 +157,7 @@ minute: `python server/server.py --timeout 10`.
 | **4d** Consent timeout | `python client/client.py --test 4d` | do **not** answer | `ERR 408` after the timeout |
 | 5 Bad HMAC (extra) | `python client/client.py --test 5` | type `y` | `ERR 401`, data discarded; server shows "client reported ERR 401" |
 | 6 Drop without BYE (extra) | `python client/client.py --test 6` | nothing | server shows and logs `ERR 446` |
+| **7** Name length boundary | `python client/client.py --test 7` | approve the 32-character name (`y`) | DATA 200 for 32; ERR 400 for 33; BYE |
 
 Other error codes:
 

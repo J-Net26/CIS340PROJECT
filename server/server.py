@@ -324,7 +324,8 @@ def main():
     # Start the background thread that feeds typed lines to the consent prompt.
     consent.start_keyboard_thread()
     logger.info("SERVER_START port=%d timeout=%d", config["port"], timeout)
-    print("DSCP server listening on port %d (TLS). Press Ctrl+C to stop." % config["port"])
+    print("%s server listening on port %d (TLS). Press Ctrl+C to stop."
+          % (protocol.DSCP_VERSION, config["port"]))
 
     # Sessions are numbered 1, 2, 3... The number identifies a session in the
     # log without recording the client's IP address.
